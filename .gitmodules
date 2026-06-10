@@ -1,0 +1,4 @@
+[submodule "oddyseus"]
+	path = odysseus
+	url = git@github.com:pewdiepie-archdaemon/odysseus.git
+	branch = dev

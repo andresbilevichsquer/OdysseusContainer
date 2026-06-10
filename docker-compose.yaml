@@ -1,0 +1,40 @@
+services:
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: odysseus-chromadb
+    restart: unless-stopped
+    volumes:
+      - chroma_native_data:/chroma/data
+    ports:
+      - "8000:8000"
+
+  searxng:
+    image: searxng/searxng:latest
+    container_name: odysseus-searxng
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+
+  odysseus:
+    build: ./odysseus
+    container_name: odysseus-core
+    restart: unless-stopped
+    ports:
+      - "7001:7000"
+    environment:
+      - APP_BIND=0.0.0.0
+      - APP_PORT=7000
+      - AUTH_ENABLED=true
+      - ODYSSEUS_ADMIN_USER=admin
+      - ODYSSEUS_ADMIN_PASSWORD=ODYSSEUSPASS
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434/v1
+      - CHROMADB_URL=http://chromadb:8000
+      - SEARXNG_URL=http://searxng:8080
+    depends_on:
+      - chromadb
+      - searxng
+    volumes:
+      - /Users/andy/Desktop/OdysseusWorkspace:/app/workspace
+
+volumes:
+  chroma_native_data:
